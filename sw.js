@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cab-trip-tracker-v1';
+const CACHE_NAME = 'cab-trip-tracker-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

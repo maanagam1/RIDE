@@ -135,6 +135,9 @@
 
         <!-- Actions (Share & PDF) -->
         <div class="grid grid-cols-2 gap-3 hide-on-pdf pt-4 border-t border-gray-300">
+            <button onclick="exportAllData()" class="col-span-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md transition flex justify-center items-center">
+                <i class="fa-solid fa-download text-xl mr-2"></i> Backup All Trips (JSON)
+            </button>
             <button onclick="shareOnWhatsApp()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl shadow-md transition flex justify-center items-center">
                 <i class="fa-brands fa-whatsapp text-xl mr-2"></i> Share
             </button>
@@ -318,6 +321,39 @@
             // Net profit = Gross Earning - CNG - Zone Tax
             const netProfit = totGrossEarning - totCng - totZone;
             document.getElementById('netProfit').innerText = netProfit;
+        }
+
+        // Export every saved trip without changing or deleting LocalStorage data
+        function exportAllData() {
+            try {
+                const raw = localStorage.getItem('cabTrips');
+                const savedTrips = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(savedTrips)) {
+                    alert('Backup nahi ban saka: cabTrips data format sahi nahi hai.');
+                    return;
+                }
+                const backup = {
+                    app: 'RIDE - Cab Trip Tracker',
+                    storageKey: 'cabTrips',
+                    exportedAt: new Date().toISOString(),
+                    tripCount: savedTrips.length,
+                    trips: savedTrips
+                };
+                const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const stamp = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `RIDE_cabTrips_backup_${stamp}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                alert(`Backup file ban gayi. Total ${savedTrips.length} trips export hui hain. File ko safe jagah save kar lein.`);
+            } catch (err) {
+                console.error('Export failed:', err);
+                alert('Backup export nahi ho saka. Dobara koshish karein.');
+            }
         }
 
         // WhatsApp Sharing Function
